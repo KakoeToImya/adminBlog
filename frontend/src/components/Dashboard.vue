@@ -41,6 +41,23 @@
             router.push('/login');
         }
     }
+
+    async function excel() {
+        await axios.get('/admin/export',{
+            responseType: 'blob',
+        }).then((obj)=>{
+            console.log(obj.data);
+            const url = URL.createObjectURL(obj.data);
+            const link = document.createElement('a');
+            link.href= url;
+            link.download ='posts.xlsx';
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            URL.revokeObjectURL(url);
+        });
+        
+    }
 </script>
 
 <template>
@@ -96,6 +113,7 @@
                         </tbody>
                     </table>
                 </div>
+                <a href="#" @click="excel">скачать</a>
             </div>
         </div>
     </div>

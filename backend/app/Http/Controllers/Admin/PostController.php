@@ -7,6 +7,8 @@ use App\Models\Comment;
 use App\Models\Post;
 use App\Models\User;
 use Illuminate\Http\Request;
+use App\Exports\PostExport;
+use Maatwebsite\Excel\Facades\Excel;
 
 class PostController extends Controller
 {
@@ -27,5 +29,10 @@ class PostController extends Controller
             'posts'=>Post::count(),
             'users'=>User::count(),
         ]);
+    }
+
+    public function export() 
+    {
+        return Excel::download(new PostExport, 'posts.xlsx');
     }
 }
