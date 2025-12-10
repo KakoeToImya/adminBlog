@@ -12,9 +12,12 @@ Route::middleware(['auth:sanctum'])->group(function () {
    Route::get('/me', [AuthController::class, 'me']);
 });
 
-Route::prefix('/admin')->group(function () {
-   Route::get('/posts', [PostController::class, 'index']);
-   Route::delete('/posts/{id}', [PostController::class, 'destroy']);
-   Route::get('/stats', [PostController::class, 'stats']);
-   Route::get('/export',[PostController::class, 'export']);
+
+Route::middleware(['auth:sanctum'])->group(function () {
+   Route::prefix('/admin')->group(function () {
+      Route::get('/posts', [PostController::class, 'index']);
+      Route::delete('/posts/{id}', [PostController::class, 'destroy']);
+      Route::get('/stats', [PostController::class, 'stats']);
+      Route::get('/export',[PostController::class, 'export']);
+   });
 });

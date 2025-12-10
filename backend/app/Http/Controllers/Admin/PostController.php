@@ -8,6 +8,8 @@ use App\Models\Post;
 use App\Models\User;
 use Illuminate\Http\Request;
 use App\Exports\PostExport;
+use Illuminate\Support\Facades\Auth;
+use Carbon\Carbon;
 use Maatwebsite\Excel\Facades\Excel;
 
 class PostController extends Controller
@@ -31,8 +33,10 @@ class PostController extends Controller
         ]);
     }
 
-    public function export() 
+    public function export()
     {
-        return Excel::download(new PostExport, 'posts.xlsx');
+        $userName = Auth::user()->name;
+        $date = Carbon::now();
+        return Excel::download(new PostExport($userName, $date), 'posts.xlsx');
     }
 }

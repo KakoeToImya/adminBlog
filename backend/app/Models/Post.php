@@ -30,6 +30,11 @@ class Post extends Model
         'updated_at',
         'deleted_at'
     ];
+    protected $casts = [
+        'published_at' => 'datetime',
+        'created_at' => 'datetime',
+        'updated_at' => 'datetime',
+    ];
 
     public function user(): BelongsTo
     {
