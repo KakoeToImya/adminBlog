@@ -2,32 +2,38 @@
 
 namespace App\Exports;
 
-use App\Models\Post; 
+use Carbon\Carbon;
+use Illuminate\Support\Collection;
 use Maatwebsite\Excel\Concerns\FromCollection;
-use Maatwebsite\Excel\Concerns\WithHeadings; 
-use Maatwebsite\Excel\Concerns\WithEvents; 
+use Maatwebsite\Excel\Concerns\WithHeadings;
+use Maatwebsite\Excel\Concerns\WithEvents;
 use Maatwebsite\Excel\Events\AfterSheet;
 use PhpOffice\PhpSpreadsheet\Style\Fill;
 use PhpOffice\PhpSpreadsheet\Style\Color;
 use PhpOffice\PhpSpreadsheet\Style\Alignment;
 use Maatwebsite\Excel\Concerns\WithColumnFormatting;
 use PhpOffice\PhpSpreadsheet\Style\NumberFormat;
-use Maatwebsite\Excel\Concerns\WithMapping; 
-use PhpOffice\PhpSpreadsheet\Shared\Date; 
+use Maatwebsite\Excel\Concerns\WithMapping;
+use PhpOffice\PhpSpreadsheet\Shared\Date;
 
 class PostExport implements FromCollection, WithHeadings, WithEvents, WithColumnFormatting, WithMapping
 {
 
-    public function __construct($userName, $date){
+
+    public string $userName;
+    public Carbon $date;
+    public Collection $posts;
+    public function __construct(string $userName, Carbon $date, Collection $posts){
         $this->userName= $userName;
         $this->date = $date;
+        $this->posts = $posts;
     }
     /**
     * @return \Illuminate\Support\Collection
     */
     public function collection()
     {
-        return Post::all();
+        return $this->posts;
     }
 
     public function map($row): array{
@@ -57,9 +63,9 @@ class PostExport implements FromCollection, WithHeadings, WithEvents, WithColumn
             $row->image,
             $row->author_name,
             $published,
-            $created,  
-            $updated,   
-            $deleted,  
+            $created,
+            $updated,
+            $deleted,
             $row->category_id,
         ];
     }
@@ -85,18 +91,19 @@ class PostExport implements FromCollection, WithHeadings, WithEvents, WithColumn
 
                 $contentRange = 'A2:'. $delegate->getHighestColumn().$delegate->getHighestRow();
 
-                $delegate->getColumnDimension('A')->setWidth(3); 
-                $delegate->getColumnDimension('B')->setWidth(7); 
-                $delegate->getColumnDimension('C')->setWidth(20); 
-                $delegate->getColumnDimension('D')->setWidth(30);  
-                $delegate->getColumnDimension('E')->setWidth(70);  
-                $delegate->getColumnDimension('F')->setWidth(10);  
-                $delegate->getColumnDimension('G')->setWidth(15);  
-                $delegate->getColumnDimension('H')->setWidth(15);  
-                $delegate->getColumnDimension('I')->setWidth(15);  
-                $delegate->getColumnDimension('J')->setWidth(15);  
-                $delegate->getColumnDimension('K')->setWidth(15);  
-                $delegate->getColumnDimension('L')->setWidth(7); 
+                $delegate->getColumnDimension('A')->setWidth(3);
+                $delegate->getColumnDimension('B')->setWidth(7);
+                $delegate->getColumnDimension('C')->setWidth(20);
+                $delegate->getColumnDimension('D')->setWidth(30);
+                $delegate->getColumnDimension('E')->setWidth(70);
+                $delegate->getColumnDimension('F')->setWidth(10);
+                $delegate->getColumnDimension('G')->setWidth(15);
+                $delegate->getColumnDimension('H')->setWidth(15);
+                $delegate->getColumnDimension('I')->setWidth(15);
+                $delegate->getColumnDimension('J')->setWidth(15);
+                $delegate->getColumnDimension('K')->setWidth(15);
+                $delegate->getColumnDimension('L')->setWidth(7);
+
 
                 $delegate->setCellValue('A'.$footerNameRow,'сгенерировано: '. $this->userName);
                 $delegate->setCellValue('A'.$footerDateRow,'дата: '.$this->date->format('d.m.Y H:i'));
@@ -107,11 +114,11 @@ class PostExport implements FromCollection, WithHeadings, WithEvents, WithColumn
                 $headerStyles = [
                     'font' => [
                         'bold' => true,
-                        'color' => ['rgb' => '000000'], 
+                        'color' => ['rgb' => '000000'],
                     ],
                     'fill' => [
                         'fillType' => Fill::FILL_SOLID,
-                        'color' => ['rgb' => 'D3D3D3'], 
+                        'color' => ['rgb' => 'D3D3D3'],
                     ],
                     'alignment' => [
                         'horizontal' => Alignment::HORIZONTAL_CENTER,
@@ -141,19 +148,19 @@ class PostExport implements FromCollection, WithHeadings, WithEvents, WithColumn
                 $delegate->getStyle($footerDateRange)->applyFromArray($footerStyles);
                 $delegate->mergeCells($headerRange1);
                 $delegate->getStyle($contentRange)->applyFromArray($styleContent);
-                
-                
+
+
             },
-        ];   
+        ];
     }
-  
+
     public function columnFormats(): array
     {
         return [
-            'H' => NumberFormat::FORMAT_DATE_DDMMYYYY, 
-            'I' => NumberFormat::FORMAT_DATE_DDMMYYYY, 
-            'J' => NumberFormat::FORMAT_DATE_DDMMYYYY, 
-            'K' => NumberFormat::FORMAT_DATE_DDMMYYYY, 
+            'H' => NumberFormat::FORMAT_DATE_DDMMYYYY,
+            'I' => NumberFormat::FORMAT_DATE_DDMMYYYY,
+            'J' => NumberFormat::FORMAT_DATE_DDMMYYYY,
+            'K' => NumberFormat::FORMAT_DATE_DDMMYYYY,
         ];
     }
 }

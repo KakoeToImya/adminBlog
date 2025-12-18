@@ -36,6 +36,7 @@ class Post extends Model
         'updated_at' => 'datetime',
     ];
 
+
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
