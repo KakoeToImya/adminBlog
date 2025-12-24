@@ -25,6 +25,7 @@ class PostController extends Controller
     }
 
     public function index(){
+
         $posts = Cache::rememberForever('posts:list', function () {
             return $this->postRepository->withUser();
         });
