@@ -12,6 +12,7 @@ use Illuminate\Http\Request;
 use App\Exports\PostExport;
 use Illuminate\Support\Facades\Auth;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\Cache;
 use Maatwebsite\Excel\Facades\Excel;
 
 class PostController extends Controller
@@ -24,13 +25,16 @@ class PostController extends Controller
     }
 
     public function index(){
-        $posts = $this->postRepository->withUser();
+        $posts = Cache::rememberForever('posts:list', function () {
+            return $this->postRepository->withUser();
+        });
         return response()->json($posts);
     }
 
     public function destroy($id){
         $post = $this->postRepository->getById($id);
         $post->delete();
+        Cache::forget('posts_list');
         return response()->json(['message'=>'пост удален']);
 
     }

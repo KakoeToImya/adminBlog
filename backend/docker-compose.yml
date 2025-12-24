@@ -1,0 +1,37 @@
+version: "3.8"
+
+services:
+  app:
+    build: ./docker
+    container_name: laravel-app
+    volumes:
+      - .:/var/www
+    working_dir: /var/www
+
+  nginx:
+    image: nginx:latest
+    container_name: laravel-nginx
+    ports:
+      - "8000:80"
+    volumes:
+      - .:/var/www
+      - ./docker/docker-nginx.conf:/etc/nginx/conf.d/default.conf
+    depends_on:
+      - app
+
+  db:
+    image: mysql:8.0
+    container_name: laravel-db
+    environment:
+      MYSQL_DATABASE: myblog
+      MYSQL_USER: daniil
+      MYSQL_PASSWORD: 6914
+      MYSQL_ROOT_PASSWORD: root
+    ports:
+      - "3306:3306"
+  redis:
+    image: redis:latest
+    container_name: laravel-redis
+    ports:
+      - "6379:6379"
+

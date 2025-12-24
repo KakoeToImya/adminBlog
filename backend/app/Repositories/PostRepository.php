@@ -8,7 +8,7 @@ class PostRepository implements PostRepositoryInterface{
     public function getAll(): Collection{
         return Post::all();
     }
-    public function getById(int $id): Collection{
+    public function getById(int $id): Post{
         return Post::findOrFail($id);
     }
 
